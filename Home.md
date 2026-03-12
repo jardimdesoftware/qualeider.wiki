@@ -1,6 +1,6 @@
 # 🎓 Bem-vindo à Wiki do Projeto de Controle de sua produção leiteira!
 
-Este espaço foi criado para fornecer uma visão detalhada sobre o **Projeto de Controle de sua produção leiteira**, uma plataforma para gestão de produtores, animais e coletas diárias de leite.
+Este espaço foi criado para fornecer uma visão detalhada sobre o **Projeto de Controle de produção leiteira**, uma plataforma para gestão de produtores, animais e coletas diárias de leite.
 
 **Vídeo da Apresentação do Projeto:** [QuaLeiDer- Vídeo Apresentação](https://drive.google.com/...)
 

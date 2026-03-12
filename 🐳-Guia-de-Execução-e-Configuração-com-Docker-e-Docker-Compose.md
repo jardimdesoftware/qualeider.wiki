@@ -114,15 +114,180 @@ Antes de configurar o docker compose, você precisa criar um arquivo .env na rai
 
 | Variável                            | Descrição                                                                 |
 |-------------------------------------|---------------------------------------------------------------------------|
-| `POSTGRES_USER`           |  |
-| `POSTGRES_PASSWORD`           |  |
-| `POSTGRES_DB`           |  |
-| `DATABASE_URL`           |  |
-| `JWT_SECRET`           |  |
-| `JWT_EXPIRATION`           |  |
-| `SMTP_HOST`           |  |
-| `SMTP_PORT`           |  |
-| `SMTP_USER`           |  |
-| `SMTP_PASSWORD`           |  |
-| ``           |  |
-| ``           |  |
+| `POSTGRES_USER`           | Nome de usuário do banco de dados PostgreSQL |
+| `POSTGRES_PASSWORD`           | Senha do usuário do banco de dados |
+| `POSTGRES_DB`           | Nome do banco de dados PostgreSQL |
+| `DATABASE_URL`           | String de conexão completa com o banco PostgreSQL |
+| `JWT_SECRET`           | Chave secreta usada para assinar o token JWT |
+| `JWT_EXPIRATION`           | Tempo de expiração do token (ex: 24h) |
+| `SMTP_HOST`           | Host do servidor SMTP |
+| `SMTP_PORT`           | Porta do servidor SMTP |
+| `SMTP_USER`           | Nome de usuário para autenticação SMTP |
+| `SMTP_PASSWORD`           | Senha para autenticação SMTP |
+| `SMTP_FROM`           | Endereço de e-mail remetente |
+| `REDIS_HOST`           | Host do servidor Redis |
+| `REDIS_PORT`           | Porta do servidor Redis |
+| `REDIS_PASSWORD`           | Senha do Redis |
+| `NEXT_PUBLIC_API_URL`           | URL da API para o frontend |
+
+## ⚙️ Configuração do Docker Compose Para Ambiente de Testes
+
+No arquivo `docker-compose-development.yml`, os quatros serviços principais são definidos:
+
+```yaml
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-qualeider}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - qualeider-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: qualeider-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-qualeider_redis}
+    networks:
+      - qualeider-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-qualeider_redis}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: qualeider-backend
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-qualeider}?schema=public"
+      JWT_SECRET: ${JWT_SECRET:-secret}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-24h}
+      PORT: 3000
+      NODE_ENV: ${NODE_ENV:-production}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-qualeider_redis}
+    ports:
+      - "3002:3000"
+    networks:
+      - qualeider-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: /api
+    container_name: qualeider-frontend
+    restart: on-failure
+    ports:
+      - "3001:3000"
+    networks:
+      - qualeider-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  nginx:
+    image: nginx:alpine
+    container_name: qualeider-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks:
+      - qualeider-network
+
+volumes:
+  pgdata:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  qualeider-network:
+    driver: bridge
+```
+
+## ⚙️ Configuração do Docker Compose Para Ambiente de Produção
+
+No arquivo `docker-compose-prod.yml`, os quatros serviços principais são definidos:
+
+```yaml
+```
+
+## 🚀 Executando o Projeto
+
+Com todos os arquivos configurados corretamente, para executar a aplicação com docker:
+
+```bash
+docker compose up --build
+```
+Para rodar em background:
+```bash
+docker compose up --build -d
+```
+Para parar a aplicação:
+```bash
+docker compose down
+```
+Para parar e apagar os dados do banco (recomeçar do zero):
+```bash
+docker compose down -v
+```
+Para ver logs em tempo real:
+```bash
+docker compose logs -f
+```
+Para ver logs apenas do backend:
+```bash
+docker compose logs -f backend
+```
+
+## ☑ Conclusão
+Após a conclusão, os serviços estarão disponíveis em:
+
+- 🌐 Aplicação (via Nginx): http://localhost:8080
+- 🧠 API: http://localhost:8080/api
+- 📄 Swagger: http://localhost:8080/api
+- 🖥️ Frontend direto: http://localhost:3001
+- 🔧 Backend direto: http://localhost:3002/api
+

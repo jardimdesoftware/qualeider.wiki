@@ -122,3 +122,6 @@ Antes de configurar o docker compose, você precisa criar um arquivo .env na rai
 | `JWT_EXPIRATION`           |  |
 | ``           |  |
 | ``           |  |
+| ``           |  |
+| ``           |  |
+| ``           |  |

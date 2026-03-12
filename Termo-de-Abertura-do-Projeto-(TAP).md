@@ -29,6 +29,7 @@ Desenvolver uma plataforma web que permita:
 
 
 ###3.2 Exclusões
+
 ❌ Aplicativo mobile nativo (iOS/Android)
 ❌ Integração com sistemas de terceiros (EMATER, IBGE)
 ❌ Módulo financeiro (pagamentos, faturamento)

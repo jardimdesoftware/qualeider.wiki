@@ -23,11 +23,12 @@ Antes de iniciar, verifique se os seguintes requisitos estão instalados em sua 
 │   └── nginx.conf
 │
 └── docker-compose.yml
-
+```
 ## 🌐 Dockerfile Frontend
 
 Configuração do dockerfile para imagem do frontend
 
+```dockerfile
 FROM node:20-alpine AS deps
 
 WORKDIR /usr/appFrontend
@@ -65,10 +66,13 @@ COPY --from=builder /usr/appFrontend/next.config.ts ./next.config.ts
 EXPOSE 3000
 
 CMD ["npm", "run", "start"]
+```
 
 ## 🌐 Dockerfile Backend
+
 Configuração do dockerfile para imagem do backend:
 
+```dockerfile
 FROM node:20-alpine AS builder
 
 WORKDIR /usr/appBackend
@@ -101,6 +105,7 @@ COPY --from=builder /usr/appBackend/dist ./dist
 EXPOSE 3000
 
 CMD ["sh", "-c", "npx prisma migrate deploy && npm run start:prod"]
+```
 
 ## 🔑 Variáveis de Ambiente
 Antes de configurar o docker compose, você precisa criar um arquivo .env na raiz do projeto. Utiçize o .env.example como modelo.
@@ -109,10 +114,11 @@ Antes de configurar o docker compose, você precisa criar um arquivo .env na rai
 
 | Variável                            | Descrição                                                                 |
 |-------------------------------------|---------------------------------------------------------------------------|
-| ``           |  |
-| ``           |  |
-| ``           |  |
-| ``           |  |
-| ``           |  |
+| `POSTGRES_USER`           |  |
+| `POSTGRES_PASSWORD`           |  |
+| `POSTGRES_DB`           |  |
+| `DATABASE_URL`           |  |
+| `JWT_SECRET`           |  |
+| `JWT_EXPIRATION`           |  |
 | ``           |  |
 | ``           |  |

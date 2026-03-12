@@ -10,8 +10,6 @@ Este espaço foi criado para fornecer uma visão detalhada sobre o **Projeto de 
 
 ## 👥 Equipe do Projeto
 
-## 👥 Equipe do Projeto
-
 | Nome             | Função        | Responsabilidades  |
 |----------------|--------------|------------------------------------------------|
 | **Marcelo Chagas** | Dev Backend e DevSecOps | Desenvolvimento e manutenção da API... |

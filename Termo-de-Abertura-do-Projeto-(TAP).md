@@ -33,9 +33,13 @@ O **QuaLeiDer** será uma plataforma responsiva e intuitiva,
 ### 3.2 Exclusões
 
 ❌ Aplicativo mobile nativo (iOS/Android)
+
 ❌ Integração com sistemas de terceiros (EMATER, IBGE)
+
 ❌ Módulo financeiro (pagamentos, faturamento)
+
 ❌ Rastreabilidade de leite (blockchain)
+
 ❌ Suporte a múltiplos idiomas
 
 ## 4. Requisitos de Sucesso  

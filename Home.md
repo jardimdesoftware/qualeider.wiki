@@ -35,7 +35,7 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Documento de Arquitetura](https://github.com/jardimdesoftware/qualeider/wiki/Documenta%C3%A7%C3%A3o-de-Arquitetura)
 - [Documentação API](Link)
 - [Modelagem de Ameaças](https://github.com/jardimdesoftware/qualeider/wiki/Modelagem-de-Amea%C3%A7as)
-- [Guia de Boas Práticas de Desenvolvimento Seguro](https://github.com/jardimdesoftware/qualeider/wiki/Guia-de-Boas-Pr%C3%A1ticas-de-Desenvolvimento-Seguro)
+- [Guia de Boas Práticas de Desenvolvimento Seguro](https://github.com/jardimdesoftware/qualeider/wiki/%F0%9F%94%92-Guia-de-Boas-Pr%C3%A1ticas-de-Desenvolvimento-Seguro)
 - [Guia de Execução e Configuração com Docker e Docker Compose](https://github.com/jardimdesoftware/qualeider/wiki/%F0%9F%90%B3-Guia-de-Execu%C3%A7%C3%A3o-e-Configura%C3%A7%C3%A3o-com-Docker-e-Docker-Compose)
 - [Documento de Modelagem de Dados](Link)
 - [Plano de Testes](Link)

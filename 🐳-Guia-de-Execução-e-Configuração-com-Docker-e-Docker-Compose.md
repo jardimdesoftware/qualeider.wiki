@@ -120,8 +120,9 @@ Antes de configurar o docker compose, você precisa criar um arquivo .env na rai
 | `DATABASE_URL`           |  |
 | `JWT_SECRET`           |  |
 | `JWT_EXPIRATION`           |  |
-| ``           |  |
-| ``           |  |
-| ``           |  |
+| `SMTP_HOST`           |  |
+| `SMTP_PORT`           |  |
+| `SMTP_USER`           |  |
+| `SMTP_PASSWORD`           |  |
 | ``           |  |
 | ``           |  |

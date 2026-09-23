@@ -127,9 +127,9 @@ Não há testes automatizados específicos para validar vulnerabilidades de segu
 
 ## Riscos e Débitos Relacionados à Governança do Repositório
 
-### RT-004: Branch `main` sem proteção
+### RT-004: Branch `main` sem proteção — Resolvido
 
-**Probabilidade:** Alta (já é a situação atual) | **Impacto:** Alto | **Prioridade:** Alta
+**Probabilidade:** Alta (já era a situação atual) | **Impacto:** Alto | **Prioridade:** Alta
 
 **Descrição:**
 A branch `main` não possui nenhuma regra de proteção configurada (confirmado via `GET /repos/jardimdesoftware/qualeider/branches/main/protection` → 404 "Branch not protected"). Qualquer colaborador com acesso de escrita pode dar push direto, force-push ou apagar a branch, contornando totalmente a exigência de "merge apenas por pull request" já adotada como convenção do time.
@@ -148,7 +148,7 @@ A branch `main` não possui nenhuma regra de proteção configurada (confirmado 
   - bloquear force-push e deleção da branch
 - Pode ser feito em Settings → Branches → Add branch protection rule, ou via `gh api repos/jardimdesoftware/qualeider/branches/main/protection` (PUT)
 
-**Status:** Aberto — aguardando alguém com permissão de admin no repositório aplicar a regra.
+**Status:** Resolvido em 23/09/2026 — branch `main` agora exige PR + 1 aprovação + os checks `🔍 Lint`, `🧪 Unit Tests`, `🔗 Integration Tests`, `🌐 E2E Tests`, `🛡️ Security Scan` e `CodeQL` passando (branch atualizada antes do merge), além de bloquear force-push e deleção.
 
 ### DT-003: `npm test` duplicava a execução de todos os testes (unit + integration + e2e)
 

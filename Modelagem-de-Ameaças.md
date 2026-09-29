@@ -1,4 +1,6 @@
 > Documento elaborado com base na arquitetura e nos controles existentes no repositório do QuaLeiDer em setembro de 2026. A análise utiliza o modelo STRIDE e deve ser revisada sempre que houver mudança relevante na autenticação, infraestrutura, integrações ou tratamento de dados.
+>
+> **Revisão em 29/09/2026:** atualizada a seção de Repúdio (4.6), a priorização (4.10), o plano de tratamento (4.11) e os riscos residuais (4.12) para refletir a entrega do módulo `activity-logs`, que passou a registrar login, criação/edição de animal e criação/edição de coleta diária.
 
 ## 1. Introdução
 
@@ -189,10 +191,10 @@ Refere-se à capacidade de um usuário negar uma ação quando o sistema não ma
 
 | **Ameaça** | **Componente impactado** | **Mitigação** |
 | --- | --- | --- |
-| Usuário negar cadastro, edição ou inativação de animal. | Animais e usuários. | **Implementado parcialmente:** timestamps e logs de serviço. **Recomendado:** trilha de auditoria com autor, ação, entidade, data, resultado e valores relevantes antes/depois. |
-| Funcionário negar o registro ou alteração de uma coleta. | Coletas diárias. | **Implementado parcialmente:** coleta vinculada ao usuário e timestamps. **Recomendado:** registrar identidade efetiva do ator e histórico imutável de versões. |
+| Usuário negar login, cadastro ou edição de animal. | Animais, autenticação e usuários. | **Implementado:** módulo `activity-logs` registra `LOGIN`, `ANIMAL_CREATED` e `ANIMAL_UPDATED` por usuário, consultável pelo ADMIN do mesmo rebanho (`GET /activity-logs`). **Recomendado:** ampliar para cadastro/inativação de usuários, convites e mudanças de vínculo/papel, hoje não cobertos. |
+| Funcionário negar o registro ou alteração de uma coleta. | Coletas diárias. | **Implementado:** `activity-logs` registra `DAILY_COLLECTION_CREATED` e `DAILY_COLLECTION_UPDATED` com o id da coleta em metadata, além do vínculo direto ao usuário e timestamps já existentes. **Recomendado:** registrar identidade efetiva do ator quando a ação é feita por um ADMIN em nome de terceiro, e manter histórico das versões anteriores (hoje só o estado atual é auditável). |
 | Associação negar envio de convite ou notificação. | Convites, notificações e e-mail. | **Implementado:** estados, datas e logs de eventos. **Recomendado:** registrar remetente, destinatários, correlação e resultado da entrega. |
-| Administrador ou operador apagar evidências. | Logs e banco de dados. | **Recomendado:** logs centralizados, acesso restrito, retenção definida e armazenamento resistente a alteração. |
+| Administrador ou operador apagar evidências. | Logs e banco de dados, incluindo a tabela `ActivityLog`. | **Recomendado:** logs centralizados, acesso restrito, retenção definida e armazenamento resistente a alteração. A tabela `ActivityLog` não tem hoje nenhuma restrição de banco contra `UPDATE`/`DELETE` — a imutabilidade depende apenas de nenhum código da aplicação escrever nesse sentido. |
 | Ação não poder ser relacionada a uma requisição específica. | API e observabilidade. | **Recomendado:** identificador de correlação por requisição, propagado aos logs sem registrar dados sensíveis. |
 
 ---
@@ -252,7 +254,7 @@ A priorização abaixo considera o risco residual, ou seja, o risco que permanec
 | **2** | Exposição ou reutilização de token de recuperação armazenado em formato comparável diretamente. | Spoofing / Information Disclosure | Média | Alto | **Alto** | Armazenar somente o hash, restringir tentativas e invalidar sessões após o reset. |
 | **3** | IDOR ou falha de escopo permitir acesso entre propriedades ou associações. | Tampering / Information Disclosure / Elevation of Privilege | Baixa | Crítico | **Alto** | Centralizar autorização e ampliar a matriz de testes E2E por perfil e recurso. |
 | **4** | Usuário executar ação administrativa além de sua função. | Elevation of Privilege | Baixa | Alto | **Médio** | Restringir DTOs, manter validação no serviço e cobrir todas as combinações com testes negativos. |
-| **5** | Ausência de trilha de auditoria suficiente para atribuir ações críticas. | Repudiation | Média | Médio | **Médio** | Implementar registro de auditoria imutável com ator, ação, entidade e data. |
+| **5** | Ausência de trilha de auditoria suficiente para atribuir ações críticas. | Repudiation | Média | Médio | **Médio → Baixo/Médio** (login, coletas e animais já cobertos pelo `activity-logs`; cadastro/inativação de usuário, convites e mudanças de papel ainda não) | Ampliar `activity-logs` para os eventos administrativos restantes e avaliar imutabilidade a nível de banco. |
 | **6** | Enumeração de contas e abuso de login ou recuperação de senha. | Spoofing / Information Disclosure / Denial of Service | Média | Médio | **Médio** | Adotar respostas uniformes, bloqueio progressivo, proteção no proxy e monitoramento. |
 | **7** | Exposição desnecessária da superfície da API pelo Swagger em produção. | Information Disclosure | Média | Médio | **Médio** | Desabilitar por padrão ou exigir autenticação e restrição de rede. |
 | **8** | Interceptação de tráfego por configuração inadequada de TLS. | Tampering / Information Disclosure | Baixa | Crítico | **Alto** | Tornar HTTPS e validação de certificados requisitos obrigatórios de implantação. |
@@ -266,7 +268,7 @@ A priorização abaixo considera o risco residual, ou seja, o risco que permanec
 | JWT acessível ao JavaScript | Definir arquitetura de sessão e migrar para cookie `HttpOnly`, `Secure` e `SameSite`, incluindo proteção contra CSRF. | Desenvolvimento backend e frontend | Próxima release de segurança | Planejado | Testes de autenticação, logout, expiração e CSRF aprovados. |
 | Token de recuperação exposto | Armazenar hash do código, impedir persistência em logs/DLQ e invalidar sessões após troca da senha. | Desenvolvimento backend | Próxima release de segurança | Planejado | Testes unitários e E2E demonstrando uso único, expiração e ausência do token em texto simples. |
 | IDOR entre escopos | Criar uma matriz automatizada cobrindo ADMIN, VAQUEIRO e associação sobre usuários, animais, coletas, convites, notificações e relatórios. | Desenvolvimento e QA | Antes da próxima release funcional | Em andamento | Casos E2E retornando 401/403 para todos os acessos indevidos. |
-| Repúdio de operações | Criar trilha de auditoria para cadastros, alterações, inativações, convites, notificações e mudanças de vínculo ou papel. | Desenvolvimento backend | Próximas duas releases | Planejado | Eventos consultáveis contendo ator, ação, recurso, data, resultado e correlação. |
+| Repúdio de operações | Ampliar a trilha de auditoria (`activity-logs`) para cadastros/inativações de usuário, convites, notificações e mudanças de vínculo ou papel — hoje cobre apenas login, criação/edição de animal e de coleta diária. | Desenvolvimento backend | Próxima release | Em andamento | Eventos consultáveis contendo ator, ação, recurso e data (já implementado para login/animais/coletas); falta correlação por requisição e os eventos administrativos restantes. |
 | Enumeração e força bruta | Uniformizar respostas, avaliar limitação por conta e IP, bloqueio progressivo e alertas de abuso. | Backend e infraestrutura | Próxima release de segurança | Planejado | Testes de throttling e métricas de tentativas anormais. |
 | Swagger público | Alterar a configuração para desabilitado por padrão em produção e documentar a exceção controlada. | Backend e infraestrutura | Próxima implantação | Planejado | Endpoint indisponível ou autenticado em produção. |
 | TLS e segredos | Documentar baseline de HTTPS, TLS interno, rotação, armazenamento e acesso mínimo aos segredos. | Infraestrutura e segurança | Antes da próxima implantação pública | Planejado | Checklist de implantação e evidências de configuração. |
@@ -295,7 +297,7 @@ Um risco somente pode ser considerado aceito quando possuir:
 | Ausência de MFA. | Conhecido e ainda não formalmente aceito. | Avaliar obrigatoriedade conforme exposição e criticidade das contas. |
 | Swagger habilitado por padrão. | Mitigável por configuração, mas sujeito a erro operacional. | Alterar o padrão de produção ou aceitar formalmente a exposição. |
 | Dependência de serviços externos de SMTP, CEP e IBGE. | Parcialmente mitigado por tratamento de falhas. | Definir tolerância de indisponibilidade e comportamento degradado. |
-| Ausência de auditoria imutável. | Controle parcial por logs e timestamps. | Implementar trilha própria ou aceitar temporariamente com prazo definido. |
+| Ausência de auditoria imutável. | Trilha própria implementada (`activity-logs`) para login, criação/edição de animal e de coleta diária; sem garantia de imutabilidade a nível de banco e sem cobertura de cadastro/inativação de usuário, convites e mudanças de papel. | Ampliar o escopo dos eventos cobertos e decidir se vale a pena impor imutabilidade a nível de banco (trigger/permissão) ou aceitar o risco residual restante com prazo definido. |
 
 No estado atual deste documento, nenhum desses riscos é considerado formalmente aceito. A ausência de registro de aceitação significa que o item permanece no backlog de tratamento.
 
@@ -333,7 +335,7 @@ Os riscos residuais de maior prioridade são o armazenamento do JWT no `localSto
 Recomenda-se priorizar as seguintes ações:
 
 1. migrar a sessão para cookie seguro e HttpOnly, com estratégia adequada de proteção contra CSRF;
-2. criar trilha de auditoria para operações administrativas e alterações de dados produtivos;
+2. ampliar a trilha de auditoria (`activity-logs`, já implementada para login/animais/coletas) para as demais operações administrativas;
 3. armazenar somente hashes dos tokens de recuperação e fortalecer o ciclo de sessão após a troca de senha;
 4. desabilitar ou proteger o Swagger em produção;
 5. ampliar os testes automatizados de autorização e isolamento entre propriedades e associações;

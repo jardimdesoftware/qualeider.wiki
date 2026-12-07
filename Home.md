@@ -28,6 +28,8 @@ O QuaLeiDer é uma plataforma web para gestão de produtores de leite e suas ass
 ## 📚 Documentação
 Aqui você encontrará informações detalhadas sobre a estrutura do projeto, guias de uso e outras documentações relevantes:
 
+- [📘 Manual de Uso do Sistema](Manual-de-Uso)
+
 - [Termo de Abertura do Projeto (TAP)](https://github.com/jardimdesoftware/qualeider/wiki/Termo-de-Abertura-do-Projeto-(TAP))
 - [Documento de Visão](https://github.com/jardimdesoftware/qualeider/wiki/Documento-de-Vis%C3%A3o)
 - [Análise de Concorrência](https://github.com/jardimdesoftware/qualeider/wiki/An%C3%A1lise-de-Concorr%C3%AAncia)

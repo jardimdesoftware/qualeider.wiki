@@ -169,37 +169,64 @@ describe('E2E: Animais - Operações CRUD', () => {
 
 ### Métricas e Metas
 
-| Métrica               | Meta   | Atual  | Status |
-| --------------------- | ------ | ------ | ------ |
-| Cobertura Geral       | > 80%  | 96.25% | ✅     |
-| Cobertura DTOs        | 100%   | 100%   | ✅     |
-| Cobertura Services    | > 90%  | 100%   | ✅     |
-| Cobertura Controllers | > 90%  | 100%   | ✅     |
-| Testes Unitários      | > 300  | 457    | ✅     |
-| Testes E2E            | > 80   | 110    | ✅     |
-| Testes Arquiteturais  | 100%   | 100%   | ✅     |
-| Tempo Exec. Unit      | < 60s  | 50s    | ✅     |
-| Tempo Exec. E2E       | < 120s | 90s    | ✅     |
-| Taxa de Sucesso       | 100%   | 100%   | ✅     |
+Números da `main` em dezembro de 2026 (os mesmos dos badges do README, gerados pela action **Generate Coverage Badges** a cada merge).
+
+| Métrica | Meta | Atual | Status |
+| --- | --- | --- | --- |
+| Backend · linhas (unitários) | ≥ 90% | 99,5% | ✅ |
+| Backend · branches (unitários) | ≥ 90% | 94,2% | ✅ |
+| Frontend · linhas | ≥ 90% | 98,8% | ✅ |
+| Frontend · branches | ≥ 90% | 91,8% | ✅ |
+| Services e controllers do backend | ≥ 90% | 100% | ✅ |
+| Testes E2E com PostgreSQL real | todos passando | todos passando | ✅ |
+| Taxa de sucesso na CI | 100% | 100% | ✅ |
+
+Os gates do Jest exigem **90%** de linhas, branches, funções e statements nos testes unitários do backend (`backend/jest.unit.config.ts`) e no frontend (`frontend/jest.config.mjs`). Abaixo disso, o job falha e o PR não entra.
+
+### Tipos de teste
+
+| Tipo | Onde | O que cobre | Ferramenta |
+| --- | --- | --- | --- |
+| Unitário (backend) | `backend/tests/unit` | services, controllers, DTOs, guards, filtros, utilitários | Jest + mocks dos repositórios |
+| E2E (backend) | `backend/tests/e2e` | rotas HTTP completas, autenticação, isolamento entre rebanhos, cabeçalhos de segurança | Jest + Supertest + PostgreSQL |
+| Arquitetura | `backend/tests/arch` | dependências entre camadas (domínio não depende de infraestrutura) | Jest |
+| Frontend | `frontend/src/**/__tests__` | hooks, serviços da API, schemas de formulário, utilitários, componentes | Jest + Testing Library |
+| Carga | `k6/` | capacidade das páginas públicas em produção | k6 (workflow manual) |
+| Segurança | workflows | SAST (CodeQL, Semgrep), segredos (Gitleaks), dependências (npm audit, Trivy), DAST (OWASP ZAP) | GitHub Actions |
+
+### Testes obrigatórios em todo PR
+
+- **Backend CI/CD:** Lint, Unit Tests, Integration Tests, E2E Tests e Security Scan (checks obrigatórios da `main`).
+- **Frontend Tests:** lint e testes com o gate de 90%.
+- **CodeQL**, **Semgrep**, **Gitleaks** e o gate **Zero high/critical production vulnerabilities** do backend e do frontend.
+- **Rastreabilidade:** o PR precisa citar a issue (`Closes #N`).
+
+### Como executar
+
+```bash
+# Backend
+cd backend
+npm run test:unit                       # unitários
+npm run test:unit -- --coverage         # unitários com relatório de cobertura
+npm run test:e2e                        # ponta a ponta (precisa do PostgreSQL de teste)
+
+# Frontend
+cd frontend
+npx jest --coverage
+```
+
+### Como ler os resultados
+
+- **No terminal:** o Jest mostra a tabela por arquivo (`% Stmts`, `% Branch`, `% Funcs`, `% Lines`) e, na última coluna, as linhas que nenhum teste executou. Se algum valor global ficar abaixo de 90%, aparece `coverage threshold ... not met` e o comando termina com erro.
+- **Relatório HTML:** `coverage/lcov-report/index.html` (frontend) e `backend/coverage/unit/lcov-report/index.html`. Os arquivos em vermelho ou amarelo são os pontos a cobrir primeiro.
+- **No PR:** cada job aparece na aba *Checks*. Um job vermelho mostra no log o teste que falhou ou a métrica que ficou abaixo do gate.
+- **No README:** os badges de cobertura (linhas e branches, backend e frontend) mostram o número da `main` mais recente.
 
 ### Processo de CI/CD
 
-**1. Validação Pré-Commit**
-
-- Linter (ESLint) valida padrões de código
-- Prettier formata código automaticamente
-
-**2. Pipeline de Testes**
-
-- Testes unitários executados primeiro (rápido feedback)
-- Testes E2E executados se unitários passarem
-- Cobertura validada (bloqueia merge se < 80%)
-
-**3. Proteção de Branches**
-
-- Pull Requests requerem 100% dos testes passando
-- Cobertura não pode diminuir
-- Review de código obrigatório
+1. **Pré-commit e pré-push (Husky):** lint, testes unitários e validação da mensagem de commit (commitlint).
+2. **Pull request:** os checks obrigatórios acima rodam em paralelo; o merge só acontece com todos verdes.
+3. **Merge na main:** gera a versão, publica as imagens no GHCR, faz o deploy na VM, roda o OWASP ZAP contra produção e atualiza os badges e o CHANGELOG.
 
 ### Boas Práticas Adotadas
 

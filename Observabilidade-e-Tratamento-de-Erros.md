@@ -120,24 +120,28 @@ Ver implementação real na seção **Tratamento de Erros Assíncronos** (EmailL
 
 ---
 
-### Observabilidade (Roadmap)
+### Observabilidade em produção
 
-**Roadmap v1.1 (3 meses):**
+O que era roadmap já está no código e no deploy (dezembro de 2026):
 
-```typescript
-// Métricas a coletar:
-- Taxa de sucesso de login (%)
-- Tempo médio de resposta de API (ms)
-- Número de convites criados/aceitos/rejeitados (count)
-- Número de coletas registradas por dia (count)
-- Taxa de erro de envio de emails (%)
-- Uso de memória/CPU do container (%)
+| Sinal | Como é coletado | Onde fica |
+| --- | --- | --- |
+| **Métricas** | `prom-client` no backend: `qualeider_http_requests_total` (por método e classe de status), `qualeider_http_request_duration_seconds` (histograma) e as métricas padrão do Node.js (memória, event loop, GC). cAdvisor coleta CPU e memória dos containers. | Prometheus (`observability/prometheus.yml`) |
+| **Logs** | Logs estruturados do NestJS e do Next.js no stdout dos containers; o Promtail lê os logs do Docker e envia ao Loki com os labels `container`, `stream` e `compose_project`. | Loki |
+| **Traces** | OpenTelemetry (`@opentelemetry/sdk-node` + `@opentelemetry/auto-instrumentations-node`, que cobre HTTP, Express e as demais bibliotecas suportadas) em `backend/src/observability/instrumentation.ts`, enviando por OTLP ao OpenTelemetry Collector. | Tempo |
 
-// Ferramentas:
-- Prometheus: Coleta de métricas
-- Grafana: Visualização de dashboards
-- @willsoto/nestjs-prometheus: Integração NestJS
+**Visualização:** o Grafana já sobe com os três datasources e com o painel **QuaLact — API** (`observability/grafana/provisioning/dashboards/json/qualact-api.json`): requisições por segundo, % de erros 5xx, latência p50/p95/p99, se a API está no ar, memória, atraso do event loop, logs do backend, linhas de erro por minuto e traces recentes.
+
+**Como subir e acessar** (detalhes em `docs/operations/PRODUCTION.md`):
+
+```bash
+docker compose -p qualeider --env-file .env.production \
+  -f docker-compose.prod.yml -f docker-compose.oci.yml \
+  -f docker-compose.observability.yml up -d
+ssh -L 3002:127.0.0.1:3002 usuario@vm   # Grafana em http://localhost:3002
 ```
+
+Todas as portas da stack (Prometheus, Loki, Tempo, Grafana) escutam só em `127.0.0.1`; o acesso é sempre por túnel SSH. As métricas e os logs não levam e-mail, nome, token nem dados de produção, em linha com a LGPD.
 
 ---
 

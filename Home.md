@@ -35,7 +35,7 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Análise de Concorrência](https://github.com/jardimdesoftware/qualeider/wiki/An%C3%A1lise-de-Concorr%C3%AAncia)
 - [User Stories](https://github.com/jardimdesoftware/qualeider/wiki/User-Stories)
 - [Documento de Arquitetura](https://github.com/jardimdesoftware/qualeider/wiki/Documenta%C3%A7%C3%A3o-de-Arquitetura) — índice completo com links pra todas as sub-páginas de arquitetura abaixo
-- [Documentação API](Link)
+- Documentação da API: Swagger em `/api-docs`
 - [Modelagem de Ameaças](https://github.com/jardimdesoftware/qualeider/wiki/Modelagem-de-Amea%C3%A7as)
 - [Guia de Boas Práticas de Desenvolvimento Seguro](https://github.com/jardimdesoftware/qualeider/wiki/%F0%9F%94%92-Guia-de-Boas-Pr%C3%A1ticas-de-Desenvolvimento-Seguro)
 - [Arquitetura de Segurança](Arquitetura-de-Seguranca) — decisões técnicas (JWT, hashing, rate limiting, LGPD)
@@ -44,6 +44,6 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Plano de Testes](Plano-de-Testes)
 - [Observabilidade e Tratamento de Erros](Observabilidade-e-Tratamento-de-Erros)
 - [Riscos e Débitos Técnicos](Riscos-e-Debitos-Tecnicos)
-- [Guia DevSecOps](Link)
-- [Manual do Usuário](Link)
-- [Guia de Testes do Usuário](Link)
+- [Guia de Segurança e Privacidade](Guia-de-Seguranca-e-Privacidade)
+- [Infraestrutura e Implantação](Infraestrutura-e-Implantacao)
+- [Evidências da Unidade 2](Evidencias-Unidade-2)

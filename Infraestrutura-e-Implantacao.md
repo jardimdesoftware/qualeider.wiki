@@ -38,7 +38,25 @@ A escolha por uma arquitetura baseada em containers (Docker) visa:
 
 ### Requisitos de Infraestrutura para Produção
 
-Embora o provedor específico de nuvem ainda não tenha sido definido, os requisitos de infraestrutura para o ambiente de produção são claros e agnósticos a provedor:
+### Ambiente de Produção (atual)
+
+O QuaLact roda em produção em **https://alexandrejota.me**, numa **VM da Oracle Cloud Infrastructure (OCI)**, modelo IaaS:
+
+| Item | Como está |
+| --- | --- |
+| Provedor | Oracle Cloud Infrastructure (VM Ubuntu LTS com IP público reservado) |
+| Portas abertas | 22 (SSH), 80 (redireciona para HTTPS) e 443 |
+| Proxy reverso | nginx no host com TLS Let's Encrypt, HSTS e redirecionamento de HTTP para HTTPS; aliases `www.` e `qualact.` |
+| Aplicação | containers Docker: frontend (Next.js), backend (NestJS) e PostgreSQL, sem portas públicas |
+| Imagens | GHCR (`qualeider-backend` e `qualeider-frontend`), multi-arquitetura amd64/arm64, com a mesma versão nas duas |
+| Deploy | workflow `deploy-oci.yml`: copia compose e nginx por SCP, faz pull da versão nova, sobe os containers, confere a saúde e volta à versão anterior se falhar |
+| Gerenciamento | Portainer CE (`docker-compose.management.yml`) em `127.0.0.1:9443`, acessado por túnel SSH, com MFA |
+| Observabilidade | Prometheus, Loki, Promtail, Tempo, OpenTelemetry Collector, cAdvisor e Grafana (`docker-compose.observability.yml`), todos em `127.0.0.1` |
+| Carga | k6 contra produção (workflows `k6-production` e `k6-capacity-production`) |
+
+A VM é compartilhada com outro sistema (EduTrace, na porta interna 8080); o QuaLact usa a porta interna 8081. O passo a passo de provisionamento está em `docs/operations/PRODUCTION.md`.
+
+Os requisitos abaixo continuam valendo como base para qualquer provedor:
 
 **Requisitos Mínimos:**
 

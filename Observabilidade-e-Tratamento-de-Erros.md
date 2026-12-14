@@ -145,6 +145,32 @@ Todas as portas da stack (Prometheus, Loki, Tempo, Grafana) escutam só em `127.
 
 ---
 
+### Stack em produção (evidências de 14/12/2026)
+
+A stack de observabilidade e o Portainer estão ligados na VM de produção pelo workflow **Observabilidade e Portainer em produção** (`ops-observabilidade.yml`). O workflow:
+1. sobe Prometheus, Loki, Promtail, Tempo, OpenTelemetry Collector, cAdvisor e Grafana;
+2. liga a exportação OTel do backend;
+3. confere targets, datasources e traces;
+4. tira os prints abaixo na própria VM.
+
+Todas as interfaces escutam só em `127.0.0.1`. Detalhes em [evidencias/observabilidade](https://github.com/jardimdesoftware/qualeider/tree/main/evidencias/observabilidade).
+
+**Painel QuaLact — API** (métricas do Prometheus e logs do Loki):
+
+![Painel QuaLact — API](https://raw.githubusercontent.com/jardimdesoftware/qualeider/main/evidencias/observabilidade/01-grafana-dashboard-qualact-api.png)
+
+**Targets do Prometheus**: `containers`, `prometheus` e `qualeider-api`, todos UP:
+
+![Targets do Prometheus](https://raw.githubusercontent.com/jardimdesoftware/qualeider/main/evidencias/observabilidade/03-prometheus-targets.png)
+
+**Datasources do Grafana**: Prometheus, Loki e Tempo. A checagem do workflow encontrou 20 traces recentes do `qualeider-backend` no Tempo.
+
+![Datasources do Grafana](https://raw.githubusercontent.com/jardimdesoftware/qualeider/main/evidencias/observabilidade/02-grafana-datasources.png)
+
+**Portainer**: ambiente local Up, com stacks, containers, volumes e imagens da VM:
+
+![Portainer](https://raw.githubusercontent.com/jardimdesoftware/qualeider/main/evidencias/observabilidade/04-portainer-ambientes.png)
+
 ## 8.5 Tratamento de Erros {#tratamento_erros}
 
 O tratamento de erros no QuaLeiDer segue uma abordagem **fail-fast** e **centralizada**, garantindo mensagens consistentes e logs estruturados.

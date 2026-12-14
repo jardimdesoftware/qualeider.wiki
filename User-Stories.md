@@ -15,24 +15,24 @@ Não existe cadastro público: ninguém cria conta sozinho.
 
 ## Resumo
 
-| ID | Épico | História | Status |
-| --- | --- | --- | --- |
-| US-01 | Acesso | Entrar com o Google institucional | ✅ Em produção |
-| US-02 | Acesso | Liberar e-mails de fora do IFPE | ✅ Em produção |
-| US-03 | Acesso | Admin entrar com e-mail e senha | ✅ Em produção |
-| US-04 | Acesso | Recuperar a senha do admin | ✅ Em produção |
-| US-05 | Equipe | Gerenciar os funcionários | ✅ Em produção |
-| US-06 | Equipe | Ver o histórico de atividade de um funcionário | ✅ Em produção |
-| US-07 | Rebanho | Cadastrar e editar animais | ✅ Em produção |
-| US-08 | Rebanho | Manter tipos de animal e raças | ✅ Em produção |
-| US-09 | Rebanho | Acompanhar a lactação de cada vaca | ✅ Em produção |
-| US-10 | Coleta | Registrar a coleta diária | ✅ Em produção |
-| US-11 | Coleta | Registrar o teste da caneca e o CMT por vaca | ✅ Em produção |
-| US-12 | Coleta | Informar o destino do leite | ✅ Em produção |
-| US-13 | Coleta | Manter os destinos do leite | ✅ Em produção |
-| US-14 | Coleta | Consultar e corrigir coletas registradas | ✅ Em produção |
-| US-15 | Indicadores | Ver o painel inicial | ✅ Em produção |
-| US-16 | Indicadores | Gerar o relatório mensal | ✅ Em produção |
+| ID | Épico | História | Issue | Status |
+| --- | --- | --- | --- | --- |
+| US-01 | Acesso | Entrar com o Google institucional | [#479](https://github.com/jardimdesoftware/qualeider/issues/479) | ✅ Em produção |
+| US-02 | Acesso | Liberar e-mails de fora do IFPE | [#480](https://github.com/jardimdesoftware/qualeider/issues/480) | ✅ Em produção |
+| US-03 | Acesso | Admin entrar com e-mail e senha | [#481](https://github.com/jardimdesoftware/qualeider/issues/481) | ✅ Em produção |
+| US-04 | Acesso | Recuperar a senha do admin | [#482](https://github.com/jardimdesoftware/qualeider/issues/482) | ✅ Em produção |
+| US-05 | Equipe | Gerenciar os funcionários | [#483](https://github.com/jardimdesoftware/qualeider/issues/483) | ✅ Em produção |
+| US-06 | Equipe | Ver o histórico de atividade de um funcionário | [#484](https://github.com/jardimdesoftware/qualeider/issues/484) | ✅ Em produção |
+| US-07 | Rebanho | Cadastrar e editar animais | [#485](https://github.com/jardimdesoftware/qualeider/issues/485) | ✅ Em produção |
+| US-08 | Rebanho | Manter tipos de animal e raças | [#486](https://github.com/jardimdesoftware/qualeider/issues/486) | ✅ Em produção |
+| US-09 | Rebanho | Acompanhar a lactação de cada vaca | [#487](https://github.com/jardimdesoftware/qualeider/issues/487) | ✅ Em produção |
+| US-10 | Coleta | Registrar a coleta diária | [#488](https://github.com/jardimdesoftware/qualeider/issues/488) | ✅ Em produção |
+| US-11 | Coleta | Registrar o teste da caneca e o CMT por vaca | [#489](https://github.com/jardimdesoftware/qualeider/issues/489) | ✅ Em produção |
+| US-12 | Coleta | Informar o destino do leite | [#490](https://github.com/jardimdesoftware/qualeider/issues/490) | ✅ Em produção |
+| US-13 | Coleta | Manter os destinos do leite | [#491](https://github.com/jardimdesoftware/qualeider/issues/491) | ✅ Em produção |
+| US-14 | Coleta | Consultar e corrigir coletas registradas | [#492](https://github.com/jardimdesoftware/qualeider/issues/492) | ✅ Em produção |
+| US-15 | Indicadores | Ver o painel inicial | [#493](https://github.com/jardimdesoftware/qualeider/issues/493) | ✅ Em produção |
+| US-16 | Indicadores | Gerar o relatório mensal | [#494](https://github.com/jardimdesoftware/qualeider/issues/494) | ✅ Em produção |
 
 ---
 

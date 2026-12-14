@@ -50,9 +50,11 @@ O QuaLact roda em produção em **https://alexandrejota.me**, numa **VM da Oracl
 | Aplicação | containers Docker: frontend (Next.js), backend (NestJS) e PostgreSQL, sem portas públicas |
 | Imagens | GHCR (`qualeider-backend` e `qualeider-frontend`), multi-arquitetura amd64/arm64, com a mesma versão nas duas |
 | Deploy | workflow `deploy-oci.yml`: copia compose e nginx por SCP, faz pull da versão nova, sobe os containers, confere a saúde e volta à versão anterior se falhar |
-| Gerenciamento | Portainer CE (`docker-compose.management.yml`) em `127.0.0.1:9443`, acessado por túnel SSH, com MFA |
+| Gerenciamento | Portainer CE (`docker-compose.management.yml`) em `127.0.0.1:9443`, ligado e verificado pelo workflow `ops-observabilidade.yml` |
 | Observabilidade | Prometheus, Loki, Promtail, Tempo, OpenTelemetry Collector, cAdvisor e Grafana (`docker-compose.observability.yml`), todos em `127.0.0.1` |
 | Carga | k6 contra produção (workflows `k6-production` e `k6-capacity-production`) |
+| Infraestrutura como código | Terraform em [`infra/terraform`](https://github.com/jardimdesoftware/qualeider/tree/main/infra/terraform) (provider `oracle/oci`): VCN, internet gateway, sub-rede pública, security list (SSH só do CIDR do admin, 80 e 443), VM `VM.Standard.A1.Flex` com cloud-init e IP público reservado com `prevent_destroy`. O README do módulo explica como importar a VM atual |
+| Compressão e cache | nginx do stack com gzip (HTML, CSS, JS, JSON e SVG) e `proxy_cache` de 30 dias para `/_next/static` |
 
 A VM é compartilhada com outro sistema (EduTrace, na porta interna 8080); o QuaLact usa a porta interna 8081. O passo a passo de provisionamento está em `docs/operations/PRODUCTION.md`.
 
